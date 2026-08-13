@@ -12,7 +12,7 @@ from uipath.platform.constants import (
 )
 
 from ..common._base_service import BaseService
-from ..common._bindings import resource_override, resource_override_applied
+from ..common._bindings import resource_override
 from ..common._config import UiPathApiConfig, UiPathConfig
 from ..common._execution_context import UiPathExecutionContext
 from ..common._folder_context import FolderContext, header_folder
@@ -30,19 +30,13 @@ def _ensure_string_value(value: Any) -> str:
     return str(value) if value else ""
 
 
-def _is_jit_debug_app_task(app_name: Optional[str], app_key: Optional[str]) -> bool:
-    """Return whether this app task must be created just-in-time (JIT).
+def _is_debug_app_task(app_name: Optional[str], app_key: Optional[str]) -> bool:
+    """Return whether this app task is created in debug mode.
 
-    During a debug run an app task may target an app that is not deployed yet,
-    so neither an app key nor an action schema can be resolved from the
-    deployed-apps endpoint. Such a task is instead created with the app *name*
-    and folder path, and Action Center resolves the app itself.
-
-    Gated on the ``EnableJITEscalationApps`` feature flag. An explicit
-    ``app_key`` always wins, since the caller already knows the deployed app.
+    Gated on the ``EnableJITEscalationApps`` feature flag.
     """
     if FeatureFlags.is_flag_enabled(_JIT_ESCALATION_APPS_FEATURE_FLAG, default=False):
-        if app_key or not app_name:
+        if not app_name:
             return False
         return UiPathConfig.is_studio_project
     return False
@@ -524,12 +518,9 @@ class TasksService(FolderContext, BaseService):
         """
         key: Optional[str]
         action_schema: Optional[TaskSchema]
-        is_debug = _is_jit_debug_app_task(app_name, app_key)
+        is_debug = _is_debug_app_task(app_name, app_key)
         if is_debug:
             key, action_schema = None, None
-            # pass app_folder_path only when a deployed app is used
-            if not resource_override_applied():
-                app_folder_path = None
         else:
             (key, action_schema) = (
                 (app_key, None)
@@ -621,11 +612,9 @@ class TasksService(FolderContext, BaseService):
         """
         key: Optional[str]
         action_schema: Optional[TaskSchema]
-        is_debug = _is_jit_debug_app_task(app_name, app_key)
+        is_debug = _is_debug_app_task(app_name, app_key)
         if is_debug:
-            # pass app_folder_path only when a deployed app is used
-            if not resource_override_applied():
-                app_folder_path = None
+            key, action_schema = None, None
         else:
             (key, action_schema) = (
                 (app_key, None)
