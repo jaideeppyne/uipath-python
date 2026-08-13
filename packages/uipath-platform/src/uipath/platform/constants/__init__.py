@@ -49,6 +49,9 @@ HEADER_JOB_KEY = "x-uipath-jobkey"
 HEADER_PROCESS_KEY = "x-uipath-processkey"
 HEADER_TRACE_ID = "x-uipath-traceid"
 HEADER_AGENTHUB_CONFIG = "x-uipath-agenthub-config"
+# Value for HEADER_AGENTHUB_CONFIG that maps to the CodedAgents.Playground licensing
+# operation code (matches AgentHubService AgentHubConfigValues.CodedAgentsPlayground).
+AGENTHUB_CONFIG_CODED_AGENTS_PLAYGROUND = "codedagentsplayground"
 HEADER_GUARDRAILS_SOURCE = "x-uipath-guardrails-source"
 HEADER_LLMGATEWAY_BYO_CONNECTION_ID = "x-uipath-llmgateway-byoisconnectionid"
 HEADER_SW_LOCK_KEY = "x-uipath-sw-lockkey"
