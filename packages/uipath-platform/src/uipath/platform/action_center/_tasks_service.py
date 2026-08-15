@@ -30,7 +30,7 @@ def _ensure_string_value(value: Any) -> str:
     return str(value) if value else ""
 
 
-def _is_debug_app_task(app_name: Optional[str], app_key: Optional[str]) -> bool:
+def _is_debug_app_task(app_name: Optional[str]) -> bool:
     """Return whether this app task is created in debug mode.
 
     Gated on the ``EnableJITEscalationApps`` feature flag.
@@ -147,8 +147,6 @@ def _create_spec(
         json_payload, priority, labels, is_actionable_message_enabled
     )
     _apply_task_source(json_payload, source_name, is_debug=is_debug)
-
-    print('Calling Create App Task', json_payload)
 
     return RequestSpec(
         method="POST",
@@ -518,7 +516,7 @@ class TasksService(FolderContext, BaseService):
         """
         key: Optional[str]
         action_schema: Optional[TaskSchema]
-        is_debug = _is_debug_app_task(app_name, app_key)
+        is_debug = _is_debug_app_task(app_name)
         if is_debug:
             key, action_schema = None, None
         else:
@@ -612,7 +610,7 @@ class TasksService(FolderContext, BaseService):
         """
         key: Optional[str]
         action_schema: Optional[TaskSchema]
-        is_debug = _is_debug_app_task(app_name, app_key)
+        is_debug = _is_debug_app_task(app_name)
         if is_debug:
             key, action_schema = None, None
         else:

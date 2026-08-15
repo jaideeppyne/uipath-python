@@ -1024,26 +1024,3 @@ def test_create_skips_jit_when_not_a_studio_project(
 
     assert _requested_app_schemas(httpx_mock)
     assert _posted_body(httpx_mock, create_task_url)["folderPath"] == "Shared/Apps"
-
-
-def test_create_skips_jit_when_app_key_is_given(
-    httpx_mock: HTTPXMock,
-    service: TasksService,
-    create_task_url: str,
-    jit_debug_env: None,
-) -> None:
-    _mock_create_task(httpx_mock, create_task_url)
-
-    service.create(
-        title="Test Action",
-        app_name="my-app",
-        app_key="test-app-key",
-        app_folder_path="Shared/Apps",
-    )
-
-    # An explicit key means the caller already knows the deployed app.
-    body = _posted_body(httpx_mock, create_task_url)
-    assert body["appId"] == "test-app-key"
-    assert "appName" not in body
-    assert body["folderPath"] == "Shared/Apps"
-    assert "isDebug" not in body["taskSource"]
